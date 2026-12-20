@@ -78,6 +78,7 @@ public class MainActivity extends Activity {
         if (b != null) web.restoreState(b); else load(getIntent());
     }
 
+    @Override protected void onResume() { super.onResume(); new UpdateChecker(this).check(); }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); load(i); }
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); web.saveState(b); }
     @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }

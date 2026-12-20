@@ -1,10 +1,12 @@
 name: Build APK
 # Compila l'APK Android (TWA) e lo pubblica come GitHub Release.
-# Si avvia a mano (Actions > Build APK > Run workflow) oppure con un tag "apk-*".
+# Parte da sola a ogni push su main che tocca android/**; si avvia anche a mano (Actions > Build APK > Run workflow) oppure con un tag "apk-*".
 on:
   workflow_dispatch:
   push:
     tags: ["apk-*"]
+    branches: [main]
+    paths: ["android/**"]
 
 permissions:
   contents: write
