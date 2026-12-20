@@ -1,5 +1,8 @@
 plugins { id "com.android.application" }
 
+// Notifiche native: attive solo se esiste google-services.json (progetto Firebase)
+if (file("google-services.json").exists()) { apply plugin: "com.google.gms.google-services" }
+
 android {
     namespace "app.base44.fantone"
     compileSdk 34
@@ -30,5 +33,6 @@ android {
 }
 
 dependencies {
-    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0"
+    implementation "androidx.browser:browser:1.8.0"
+    implementation "com.google.firebase:firebase-messaging:24.0.3"
 }

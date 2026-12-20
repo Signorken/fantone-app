@@ -22,6 +22,11 @@ jobs:
         run: |
           echo "${{ secrets.ANDROID_KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/fantone.jks"
           test -s "$RUNNER_TEMP/fantone.jks"
+      - name: Configurazione Firebase (notifiche)
+        env:
+          GS: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
+        run: |
+          if [ -n "$GS" ]; then echo "$GS" | base64 -d > android/app/google-services.json; else echo "google-services.json assente: notifiche native disattivate"; fi
       - name: Licenze SDK
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
       - name: Build
