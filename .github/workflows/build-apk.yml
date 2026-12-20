@@ -1,0 +1,40 @@
+name: Build APK
+# Compila l'APK Android (TWA) e lo pubblica come GitHub Release.
+# Si avvia a mano (Actions > Build APK > Run workflow) oppure con un tag "apk-*".
+on:
+  workflow_dispatch:
+  push:
+    tags: ["apk-*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.7" }
+      - name: Chiave di firma
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/fantone.jks"
+          test -s "$RUNNER_TEMP/fantone.jks"
+      - name: Build
+        working-directory: android
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/fantone.jks
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          APK_VERSION_CODE: ${{ github.run_number }}
+          APK_VERSION_NAME: 1.0.${{ github.run_number }}
+        run: gradle --no-daemon assembleRelease
+      - name: Pubblica release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk fantone.apk
+          TAG="apk-v1.0.${{ github.run_number }}"
+          gh release create "$TAG" fantone.apk --title "FantOne Android 1.0.${{ github.run_number }}" --notes "APK Android di FantOne (si apre sul sito pubblicato, nessun aggiornamento necessario)." --latest
