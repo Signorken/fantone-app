@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "738444092807",
+    "project_id": "fantone-8bd9f",
+    "storage_bucket": "fantone-8bd9f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:738444092807:android:9e4c28ff709a052e79df22",
+        "android_client_info": {
+          "package_name": "app.base44.fantone"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBvq4L02QfMFeaCyZ_EKWrpu8phnn3q7oQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
