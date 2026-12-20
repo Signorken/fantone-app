@@ -38,6 +38,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> fileCb;
     private String pendingEnableId;
+    private volatile String pageHost = "";
 
     @Override
     protected void onCreate(Bundle b) {
@@ -54,6 +55,8 @@ public class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
         web.addJavascriptInterface(new Bridge(), "FantOneNative");
         web.setWebViewClient(new WebViewClient() {
+            @Override public void onPageStarted(WebView v, String url, android.graphics.Bitmap f) { setHost(url); }
+            @Override public void onPageFinished(WebView v, String url) { setHost(url); }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 return route(r.getUrl());
             }
@@ -91,6 +94,8 @@ public class MainActivity extends Activity {
         else if (i != null && i.getData() != null && HOST.equals(i.getData().getHost())) target = i.getData().toString();
         web.loadUrl(target);
     }
+
+    private void setHost(String url) { try { pageHost = Uri.parse(url).getHost(); } catch (Exception e) { pageHost = ""; } }
 
     private boolean route(Uri u) { return route(u, false); }
     private boolean route(Uri u, boolean forceExternal) {
@@ -151,12 +156,13 @@ public class MainActivity extends Activity {
 
     // Ponte verso il sito: solo dalle pagine di FantOne.
     private class Bridge {
-        private boolean trusted() {
-            String u = web.getUrl();
-            return u != null && HOST.equals(Uri.parse(u).getHost());
-        }
+        // WebView.getUrl() non si può chiamare da questo thread: si usa l'indirizzo memorizzato.
+        private boolean trusted() { return HOST.equals(pageHost); }
         @JavascriptInterface public void status(String id) {
             if (!trusted()) return;
+            runOnUiThread(() -> statusOnUi(id));
+        }
+        private void statusOnUi(String id) {
             if (!permissionGranted()) { reply(id, Build.VERSION.SDK_INT >= 33 && !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) && prefs().getBoolean("asked", false) ? "{\"state\":\"denied\"}" : "{\"state\":\"off\"}"); return; }
             if (!prefs().getBoolean("push_on", false)) { reply(id, "{\"state\":\"off\"}"); return; }
             withToken(id, "on");
